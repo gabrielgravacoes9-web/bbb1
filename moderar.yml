@@ -1,0 +1,29 @@
+name: Moderar texturas
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: texture-moderation
+  cancel-in-progress: false
+jobs:
+  moderate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: .model-cache
+          key: texture-model-fp32-v1
+      - name: Instalar biblioteca
+        run: npm install --no-save @huggingface/transformers@3.8.1
+      - name: Analisar inscrições
+        env:
+          TEXTURE_FREE_TOKEN: ${{ secrets.TEXTURE_FREE_TOKEN }}
+        run: node scripts/moderar.mjs
